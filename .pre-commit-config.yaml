@@ -10,6 +10,7 @@ repos:
       - id: end-of-file-fixer
       - id: check-toml
       - id: check-yaml
+        exclude: ^src/providers/amazon/template\.yaml$ # CloudFormation tags (!GetAtt) unknown to check-yaml
       - id: detect-private-key
 
   # Python: lint (with automatic fixes), then format.
@@ -34,3 +35,21 @@ repos:
     rev: v3.10.3
     hooks:
       - id: prettier
+
+  # Demo-specific hooks.
+  - repo: local
+    hooks:
+      # The demo's guard rail: no cloud SDK in src/application (rule TID251,
+      # see pyproject.toml). `uv run` uses the ruff from the dev group.
+      - id: business-logic-without-cloud
+        name: the business logic imports no cloud SDK
+        entry: uv run ruff check --select TID251 src/application
+        language: system
+        pass_filenames: false
+        files: ^src/application/
+      - id: tests
+        name: pytest
+        entry: uv run pytest -q
+        language: system
+        pass_filenames: false
+        files: \.py$

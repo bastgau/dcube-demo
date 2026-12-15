@@ -1,2 +1,5 @@
 .venv/
 __pycache__/
+.azurite/
+src/providers/amazon/.aws-sam/
+src/providers/amazon/samconfig.toml

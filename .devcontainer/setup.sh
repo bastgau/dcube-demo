@@ -37,7 +37,7 @@ ok tight
 title "jq via apt-get" \
   "The Swiss army knife for JSON: small, sharp and always handy."
 sudo apt-get update
-sudo apt-get install -y --no-install-recommends jq
+sudo apt-get install -y --no-install-recommends jq zip   # zip: packaging for scripts/deploy-azure.sh
 ok
 
 title "uv via curl" \
@@ -49,6 +49,31 @@ ok
 title "prek via github" \
   "Runs the Git hooks, so that mistakes get caught before they are committed."
 uv tool install prek
+ok
+
+title "AWS SAM CLI via uv" \
+  "Builds and deploys the Lambda function (src/providers/amazon)."
+uv tool install aws-sam-cli
+ok
+
+title "Azure Functions Core Tools via npm" \
+  "Runs the Azure function on your machine with func start, before it goes to the cloud."
+npm install -g azure-functions-core-tools@4 --unsafe-perm true
+ok
+
+title "Vercel CLI via npm" \
+  "Deploys the demo to Vercel, the free hosting option."
+npm install -g vercel
+ok
+
+title "Google Cloud CLI via apt-get" \
+  "Deploys the Cloud Run function (src/providers/google)."
+curl -fsSL https://packages.cloud.google.com/apt/doc/apt-key.gpg \
+  | sudo gpg --dearmor --yes -o /usr/share/keyrings/cloud.google.gpg
+echo "deb [signed-by=/usr/share/keyrings/cloud.google.gpg] https://packages.cloud.google.com/apt cloud-sdk main" \
+  | sudo tee /etc/apt/sources.list.d/google-cloud-sdk.list >/dev/null
+sudo apt-get update
+sudo apt-get install -y --no-install-recommends google-cloud-cli
 ok
 
 title "Install dependencies" \
@@ -83,6 +108,12 @@ row uv "$(uv --version)"
 row prek "$(prek --version)"
 row sqlfluff "$(uv run sqlfluff --version)"
 row gh "$(gh --version)"
+row "func (Core Tools)" "$(func --version)"
+row az "$(az version --query '"azure-cli"' -o tsv)"
+row aws "$(aws --version)"
+row sam "$(sam --version)"
+row gcloud "$(gcloud --version | head -n 1)"
+row vercel "$(vercel --version)"
 printf '└──────────────────────────┴──────────────────────────┘%s\n' "$RESET"
 ok
 

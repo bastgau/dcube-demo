@@ -10,16 +10,27 @@
       "console": "integratedTerminal"
     },
     {
-      "name": "Streamlit Application (debug)",
+      "name": "Cloud Run function (debug, port 8080)",
       "type": "debugpy",
       "request": "launch",
-      "module": "streamlit",
+      "module": "functions_framework",
       "args": [
-        "run",
-        "${workspaceFolder}/src/demo/app.py",
-        "--server.port",
-        "8501"
+        "--source",
+        "src/providers/google/main.py",
+        "--target",
+        "statistics",
+        "--port",
+        "8080"
       ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Tests (pytest)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      "args": ["-q"],
       "cwd": "${workspaceFolder}",
       "console": "integratedTerminal"
     }

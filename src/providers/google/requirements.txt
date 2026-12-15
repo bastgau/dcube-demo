@@ -1,0 +1,3 @@
+# Read by Cloud Run functions at deployment.
+# The business logic (application/) is copied here by scripts/build.sh.
+functions-framework>=3.9,<4

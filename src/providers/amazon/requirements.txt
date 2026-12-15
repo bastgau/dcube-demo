@@ -1,0 +1,1 @@
+# No dependency: the business logic is copied here by scripts/build.sh.

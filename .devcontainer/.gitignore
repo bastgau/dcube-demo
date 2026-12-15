@@ -1,2 +1,2 @@
-# Valeurs locales, potentiellement sensibles : ne pas versionner.
+# Local values, possibly sensitive: do not version.
 .env

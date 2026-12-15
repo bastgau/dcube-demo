@@ -1,0 +1,23 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Meetup demo, CO2 statistics (same business logic as Azure Functions), HTTP only.
+
+Resources:
+  Statistics:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: . # src/providers/amazon/, with the business logic copied by scripts/build.sh
+      Handler: handler.handler
+      Runtime: python3.13
+      MemorySize: 256
+      Timeout: 30
+      Environment:
+        Variables:
+          APP_PROVIDER: aws-lambda
+      FunctionUrlConfig:
+        AuthType: NONE # public URL: demo only
+
+Outputs:
+  FunctionUrl:
+    Description: Public URL of the function
+    Value: !GetAtt StatisticsUrl.FunctionUrl
