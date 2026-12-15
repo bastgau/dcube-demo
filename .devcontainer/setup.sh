@@ -1,0 +1,89 @@
+#!/usr/bin/env bash
+# Runs once, when the dev container is created (postCreateCommand).
+set -euo pipefail
+
+# Colors (ANSI): step titles in blue, command output in grey italic, results in green,
+# program details and versions in yellow, errors in red.
+TITLE=$'\033[1;34m'
+INFO=$'\033[3;90m'
+OK=$'\033[0;32m'
+VERSION=$'\033[38;5;179m'   # soft yellow (256 colors)
+ERROR=$'\033[1;31m'
+RESET=$'\033[0m'
+export NO_COLOR=1   # keep the tools (uv, prek...) from overriding the grey with their own colors
+
+# title "Name" "text": the title, then the text describing the step (\n starts a new line).
+# It leaves the grey italic style on, for the output of the commands that follow; ok ends it.
+title() {
+  printf '\n%s- %s%s\n\n' "$TITLE" "$1" "$RESET"
+  printf '%s%b%s\n' "$VERSION" "$2" "$RESET"
+  printf '\n%s' "$INFO"
+}
+# "ok tight" skips the blank line before "Done.", for a step whose commands print nothing.
+ok() {
+  printf '%s' "$RESET"
+  if [ "${1:-}" != tight ]; then printf '\n'; fi
+  printf '%s✔ Done.%s\n' "$OK" "$RESET"
+}
+
+trap 'printf "\n%s%s✘ Setup failed at line %s%s\n" "$RESET" "$ERROR" "$LINENO" "$RESET" >&2' ERR
+
+title "Ownership of the volumes" \
+  "Docker hands us these folders locked to root. Let's take back the keys."
+sudo chown -R "$(id -u):$(id -g)" "$HOME/.cache" "$HOME/.claude"
+ok tight
+
+# jq already ships with the devcontainers/python image: install it anyway so we don't rely on that.
+title "jq via apt-get" \
+  "The Swiss army knife for JSON: small, sharp and always handy."
+sudo apt-get update
+sudo apt-get install -y --no-install-recommends jq
+ok
+
+title "uv via curl" \
+  "A very fast Python package manager. Blink and you might miss it."
+curl -LsSf https://astral.sh/uv/install.sh | sh
+export PATH="$HOME/.local/bin:$PATH"   # uv install directory, for the rest of the script
+ok
+
+title "prek via github" \
+  "Runs the Git hooks, so that mistakes get caught before they are committed."
+uv tool install prek
+ok
+
+title "Install dependencies" \
+  "Building the virtual environment. Good time to stretch your legs."
+uv sync --locked   # exact versions from uv.lock (fails if the lock is outdated)
+ok
+
+title "Activate the virtual environment in bash" \
+  "Every new terminal will start inside the venv, with nothing to type."
+echo "[ -f '$PWD/.venv/bin/activate' ] && source '$PWD/.venv/bin/activate'" >> "$HOME/.bashrc"
+ok tight
+
+title "Add Git hooks via Prek" \
+  "Setting up the guardians that check each commit."
+if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  prek install
+  prek install-hooks   # download the hook environments now rather than at the first commit
+  ok
+else
+  ok
+fi
+
+title "Installed versions" \
+  "All aboard! Here is what you are working with."
+# row "tool" "output of its --version": keeps only the version number.
+row() { printf '│ %-24s │ %-24s │\n' "$1" "$(grep -oE '[0-9]+(\.[0-9]+)+' <<<"$2" | head -n 1)"; }
+printf '%s┌──────────────────────────┬──────────────────────────┐\n' "$VERSION"
+printf '│ %-24s │ %-24s │\n' "Tool" "Version"
+printf '├──────────────────────────┼──────────────────────────┤\n'
+row jq "$(jq --version)"
+row uv "$(uv --version)"
+row prek "$(prek --version)"
+row sqlfluff "$(uv run sqlfluff --version)"
+row gh "$(gh --version)"
+printf '└──────────────────────────┴──────────────────────────┘%s\n' "$RESET"
+ok
+
+echo ""

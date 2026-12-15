@@ -1,0 +1,13 @@
+[project]
+name = "devcontainer-base"
+version = "0.1.0"
+description = "A small Streamlit app to show what the dev container provides."
+requires-python = ">=3.14"
+dependencies = [
+    "streamlit>=1.50",
+]
+
+[dependency-groups]
+dev = [
+    "sqlfluff>=4.6",
+]

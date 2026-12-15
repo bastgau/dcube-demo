@@ -1,0 +1,44 @@
+{
+  "name": "devcontainer-base",
+  "image": "mcr.microsoft.com/devcontainers/python:3.14-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  "initializeCommand": "test -f .devcontainer/.env || cp .devcontainer/.env.example .devcontainer/.env",
+  "runArgs": ["--env-file", "${localWorkspaceFolder}/.devcontainer/.env"],
+  "mounts": [
+    "source=devcontainer-base-python-cache,target=/home/vscode/.cache,type=volume",
+    "source=claude-demo-base,target=/home/vscode/.claude,type=volume",
+    "source=${localEnv:HOME}${localEnv:USERPROFILE}/.ssh,target=/home/vscode/.ssh,type=bind,readonly"
+  ],
+  "containerEnv": {
+    "UV_LINK_MODE": "copy",
+    "CLAUDE_CONFIG_DIR": "/home/vscode/.claude"
+  },
+  "postCreateCommand": "bash .devcontainer/setup.sh",
+  "forwardPorts": [8501],
+  "remoteUser": "vscode",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "Tyriar.sort-lines",
+        "anthropic.claude-code",
+        "charliermarsh.ruff",
+        "ms-python.python",
+        "sqlfluff.vscode-sqlfluff"
+      ],
+      "settings": {
+        "files.insertFinalNewline": true,
+        "files.trimFinalNewlines": true,
+        "files.trimTrailingWhitespace": true,
+        "sqlfluff.executablePath": "${workspaceFolder}/.venv/bin/sqlfluff",
+        "files.exclude": {
+          "**/.venv": true,
+          "**/.ruff_cache": true,
+          "**/__pycache__": true
+        },
+        "python.defaultInterpreterPath": "${containerWorkspaceFolder}/.venv/bin/python"
+      }
+    }
+  }
+}

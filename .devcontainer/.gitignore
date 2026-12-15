@@ -1,0 +1,2 @@
+# Valeurs locales, potentiellement sensibles : ne pas versionner.
+.env
