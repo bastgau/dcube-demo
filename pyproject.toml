@@ -1,5 +1,5 @@
 [project]
-name = "demo-azure-functions"
+name = "demo-functions"
 version = "0.1.0"
 description = "Meetup demo: pure Python business logic (src/application), served by Azure Functions, AWS Lambda, Cloud Run functions and Vercel (src/providers)."
 requires-python = ">=3.13,<3.14"

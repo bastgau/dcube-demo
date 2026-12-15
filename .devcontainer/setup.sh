@@ -56,9 +56,14 @@ title "AWS SAM CLI via uv" \
 uv tool install aws-sam-cli
 ok
 
-title "Azure Functions Core Tools and Vercel CLI via npm" \
-  "func start runs the Azure function locally; vercel deploys the free option."
+title "Azure Functions Core Tools via npm" \
+  "Runs the Azure function on your machine with func start, before it goes to the cloud."
 npm install -g azure-functions-core-tools@4 --unsafe-perm true
+ok
+
+title "Vercel CLI via npm" \
+  "Deploys the demo to Vercel, the free hosting option."
+
 npm install -g vercel
 ok
 

@@ -1,11 +1,11 @@
 {
-  "name": "demo-azure-functions",
+  "name": "demo-functions",
   "image": "mcr.microsoft.com/devcontainers/python:3.13-bookworm",
   "features": {
     "ghcr.io/devcontainers/features/github-cli:1": {},
     "ghcr.io/devcontainers/features/azure-cli:1": {},
     "ghcr.io/devcontainers/features/aws-cli:1": {},
-    "ghcr.io/devcontainers/features/node:1": {}
+    "ghcr.io/devcontainers/features/node:1": { "version": "24" }
   },
   "initializeCommand": "test -f .devcontainer/.env || cp .devcontainer/.env.example .devcontainer/.env",
   "runArgs": [
@@ -14,8 +14,8 @@
     "--tmpfs=/tmp:rw,exec,nosuid,nodev,mode=1777"
   ],
   "mounts": [
-    "source=demo-azure-functions-python-cache,target=/home/vscode/.cache,type=volume",
-    "source=claude-demo-azure-functions,target=/home/vscode/.claude,type=volume",
+    "source=demo-functions-python-cache,target=/home/vscode/.cache,type=volume",
+    "source=claude-demo-functions,target=/home/vscode/.claude,type=volume",
     "source=${localEnv:HOME}${localEnv:USERPROFILE}/.ssh,target=/home/vscode/.ssh,type=bind,readonly"
   ],
   "containerEnv": {

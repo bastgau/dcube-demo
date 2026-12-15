@@ -82,7 +82,7 @@ wheels = [
 ]
 
 [[package]]
-name = "demo-azure-functions"
+name = "demo-functions"
 version = "0.1.0"
 source = { editable = "." }
 
