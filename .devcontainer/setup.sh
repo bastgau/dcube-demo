@@ -58,7 +58,7 @@ ok
 
 title "Azure Functions Core Tools via npm" \
   "Runs the Azure function on your machine with func start, before it goes to the cloud."
-npm install -g azure-functions-core-tools@4 --unsafe-perm true
+npm install -g azure-functions-core-tools@4
 ok
 
 title "Vercel CLI via npm" \
@@ -84,7 +84,8 @@ ok
 
 title "Activate the virtual environment in bash" \
   "Every new terminal will start inside the venv, with nothing to type."
-echo "[ -f '$PWD/.venv/bin/activate' ] && source '$PWD/.venv/bin/activate'" >> "$HOME/.bashrc"
+activate="[ -f '$PWD/.venv/bin/activate' ] && source '$PWD/.venv/bin/activate'"
+grep -qxF "$activate" "$HOME/.bashrc" || echo "$activate" >> "$HOME/.bashrc"   # added only once
 ok tight
 
 title "Add Git hooks via Prek" \
@@ -114,7 +115,7 @@ row az "$(az version --query '"azure-cli"' -o tsv)"
 row aws "$(aws --version)"
 row sam "$(sam --version)"
 row gcloud "$(gcloud --version | head -n 1)"
-row vercel "$(vercel --version)"
+row vercel "$(vercel --version 2>/dev/null)"   # hides the banner it prints on stderr
 printf '└──────────────────────────┴──────────────────────────┘%s\n' "$RESET"
 ok
 

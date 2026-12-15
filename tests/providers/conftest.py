@@ -22,6 +22,12 @@ def no_network(monkeypatch):
     monkeypatch.setattr(application.service, "download", lambda url: CSV)
 
 
+@pytest.fixture(autouse=True)
+def default_provider(monkeypatch):
+    """The dev container sets APP_PROVIDER=local (.devcontainer/.env): test the adapters' defaults."""
+    monkeypatch.delenv("APP_PROVIDER", raising=False)
+
+
 @pytest.fixture
 def source_down(monkeypatch):
     import application.service

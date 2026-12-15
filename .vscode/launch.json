@@ -30,9 +30,16 @@
       "type": "debugpy",
       "request": "launch",
       "module": "pytest",
-      "args": ["-q"],
+      "args": [],
       "cwd": "${workspaceFolder}",
       "console": "integratedTerminal"
+    },
+    {
+      "name": "Hooks (prek run --all-files)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "prek run --all-files",
+      "cwd": "${workspaceFolder}"
     }
   ]
 }
