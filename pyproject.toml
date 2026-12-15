@@ -1,13 +1,46 @@
 [project]
-name = "devcontainer-base"
+name = "demo-azure-functions"
 version = "0.1.0"
-description = "A small Streamlit app to show what the dev container provides."
-requires-python = ">=3.14"
-dependencies = [
-    "streamlit>=1.50",
-]
+description = "Meetup demo: pure Python business logic (src/application), served by Azure Functions, AWS Lambda, Cloud Run functions and Vercel (src/providers)."
+requires-python = ">=3.13,<3.14"
+# Empty on purpose: the business logic (src/application) depends on nothing, especially no cloud SDK.
+# The adapters' SDKs are in the dev group (to run them locally) and in the requirements.txt
+# of each src/providers/<cloud> folder (for deployment).
+dependencies = []
 
 [dependency-groups]
 dev = [
+    "pytest>=8",
+    "ruff>=0.14",
+    "azure-functions>=1.24",
+    "functions-framework>=3.9",
     "sqlfluff>=4.6",
 ]
+
+# Only src/application is packaged (installed in editable mode by `uv sync`).
+[build-system]
+requires = ["uv_build>=0.9,<1"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "application"
+module-root = "src"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+# Guard rail: no cloud SDK import in src/application (rule TID251).
+# The adapters and their tests are allowed to: that is their job.
+[tool.ruff.lint]
+extend-select = ["TID251"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/providers/**" = ["TID251"]
+"tests/providers/**" = ["TID251"]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"azure".msg = "The business logic must not depend on Azure: go through src/providers/azure."
+"boto3".msg = "The business logic must not depend on AWS: go through src/providers/amazon."
+"botocore".msg = "The business logic must not depend on AWS: go through src/providers/amazon."
+"google".msg = "The business logic must not depend on GCP: go through src/providers/google."
+"functions_framework".msg = "The business logic must not depend on GCP: go through src/providers/google."

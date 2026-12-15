@@ -1,0 +1,46 @@
+"""Vercel adapter: the `handler` class runs in a real local HTTP server (standard library).
+Does not replace `vercel dev` or a deployment."""
+
+import importlib.util
+import json
+import threading
+import urllib.error
+import urllib.request
+from http.server import HTTPServer
+from pathlib import Path
+
+import pytest
+
+FILE = (
+    Path(__file__).resolve().parents[2]
+    / "src"
+    / "providers"
+    / "vercel"
+    / "api"
+    / "index.py"
+)
+
+
+@pytest.fixture
+def url():
+    spec = importlib.util.spec_from_file_location("vercel_index", FILE)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    server = HTTPServer(("127.0.0.1", 0), module.handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{server.server_port}"
+    server.shutdown()
+
+
+def get(url):
+    try:
+        with urllib.request.urlopen(url) as r:
+            return r.status, json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        return e.code, json.loads(e.read())
+
+
+def test_vercel(url):
+    status, body = get(f"{url}/stats?from=2024")
+    assert (status, body["count"], body["provider"]) == (200, 24, "vercel")
+    assert get(f"{url}/stats?from=x")[0] == 400

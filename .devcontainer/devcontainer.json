@@ -1,14 +1,21 @@
 {
-  "name": "devcontainer-base",
-  "image": "mcr.microsoft.com/devcontainers/python:3.14-bookworm",
+  "name": "demo-azure-functions",
+  "image": "mcr.microsoft.com/devcontainers/python:3.13-bookworm",
   "features": {
-    "ghcr.io/devcontainers/features/github-cli:1": {}
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    "ghcr.io/devcontainers/features/azure-cli:1": {},
+    "ghcr.io/devcontainers/features/aws-cli:1": {},
+    "ghcr.io/devcontainers/features/node:1": {}
   },
   "initializeCommand": "test -f .devcontainer/.env || cp .devcontainer/.env.example .devcontainer/.env",
-  "runArgs": ["--env-file", "${localWorkspaceFolder}/.devcontainer/.env"],
+  "runArgs": [
+    "--env-file",
+    "${localWorkspaceFolder}/.devcontainer/.env",
+    "--tmpfs=/tmp:rw,exec,nosuid,nodev,mode=1777"
+  ],
   "mounts": [
-    "source=devcontainer-base-python-cache,target=/home/vscode/.cache,type=volume",
-    "source=claude-demo-base,target=/home/vscode/.claude,type=volume",
+    "source=demo-azure-functions-python-cache,target=/home/vscode/.cache,type=volume",
+    "source=claude-demo-azure-functions,target=/home/vscode/.claude,type=volume",
     "source=${localEnv:HOME}${localEnv:USERPROFILE}/.ssh,target=/home/vscode/.ssh,type=bind,readonly"
   ],
   "containerEnv": {
@@ -16,7 +23,7 @@
     "CLAUDE_CONFIG_DIR": "/home/vscode/.claude"
   },
   "postCreateCommand": "bash .devcontainer/setup.sh",
-  "forwardPorts": [8501],
+  "forwardPorts": [3000, 7071, 8080],
   "remoteUser": "vscode",
   "customizations": {
     "vscode": {
@@ -24,6 +31,7 @@
         "Tyriar.sort-lines",
         "anthropic.claude-code",
         "charliermarsh.ruff",
+        "ms-azuretools.vscode-azurefunctions",
         "ms-python.python",
         "sqlfluff.vscode-sqlfluff"
       ],
