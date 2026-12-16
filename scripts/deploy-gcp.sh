@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 REGION=${REGION:-europe-west1}
-scripts/build.sh
+scripts/build.sh --quiet
 gcloud run deploy meetup-co2 \
   --source src/providers/google \
   --function statistics \

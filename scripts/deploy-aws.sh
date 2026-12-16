@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-scripts/build.sh
+scripts/build.sh --quiet
 cd src/providers/amazon
 sam build
 # First deployment: --guided asks the questions (stack name, region) and saves them in samconfig.toml.

@@ -110,7 +110,7 @@ source .venv/bin/activate && cd src/providers/azure && func start      # http://
 uv run functions-framework --source src/providers/google/main.py --target statistics   # http://localhost:8080
 
 # Vercel (not tested)
-scripts/build.sh && cd src/providers/vercel && vercel dev               # http://localhost:3000
+scripts/start-vercel.sh                                               # http://localhost:3000
 
 ./demo.sh http://localhost:7071 http://localhost:8080
 ```
@@ -121,7 +121,7 @@ scripts/build.sh && cd src/providers/vercel && vercel dev               # http:/
 `scripts/start-all.sh` runs the four providers at once (Ctrl+C stops them all).
 
 The `bruno/` folder is a [Bruno](https://www.usebruno.com) collection with every call, one folder
-per provider (Azure, Google, Amazon, Vercel). Run a request, a folder or the whole collection.
+per provider (Azure, Google, Amazon, Vercel) plus one for the deployed app (Vercel cloud). Run a request, a folder or the whole collection.
 
 ## Deploy (CLI)
 

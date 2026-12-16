@@ -51,3 +51,8 @@ def test_vercel(url):
 def test_local_run_keeps_the_provider_name(url, monkeypatch):
     monkeypatch.setenv("APP_PROVIDER", "local")
     assert get(f"{url}/stats?from=x")[1]["provider"] == "vercel (local)"
+
+
+def test_file_through_the_production_rewrite(url):
+    status, body = get(f"{url}/api/index?route=file")
+    assert (status, body["rows"]) == (200, 132)

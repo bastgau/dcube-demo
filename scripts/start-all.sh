@@ -9,8 +9,11 @@ trap 'trap - EXIT INT TERM; kill 0 2>/dev/null' EXIT INT TERM
 # start "name" script: runs it in the background, each line of its output prefixed with the name.
 start() { "$2" > >(sed -u "s/^/[$1] /") 2>&1 & }
 
-start vercel scripts/start-vercel.sh # first: it copies the shared code into the provider folders
-sleep 3
+# Copy the shared code once: four builds at the same time would delete each other's copies.
+scripts/build.sh --quiet
+export SKIP_BUILD=1
+
+start vercel scripts/start-vercel.sh
 start azure scripts/start-azure.sh
 start google scripts/start-gcp.sh
 start amazon scripts/start-amazon.sh

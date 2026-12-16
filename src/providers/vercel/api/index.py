@@ -2,7 +2,8 @@
 
 No framework: Vercel accepts a WSGI application named `app`, both deployed and
 with `vercel dev` (which refuses a BaseHTTPRequestHandler class).
-vercel.json rewrites /stats and /file to this function.
+vercel.json rewrites /stats and /file to this function. Deployed, the function receives the
+rewritten path (/api/index): the rewrite of /file therefore adds ?route=file.
 """
 
 import json
@@ -33,11 +34,12 @@ def app(environ, start_response):
     """GET /stats?from=2000 : download, compute, return. GET /file : describe the file."""
     status = "200 OK"
     try:
-        if environ.get("PATH_INFO", "").rstrip("/") == "/file":
+        query = dict(parse_qsl(environ.get("QUERY_STRING", "")))
+        path = environ.get("PATH_INFO", "").rstrip("/")
+        if path == "/file" or query.get("route") == "file":
             body = describe_file()
         else:
-            query = environ.get("QUERY_STRING", "")
-            body = compute_statistics(dict(parse_qsl(query)))
+            body = compute_statistics(query)
     except InvalidParameters as exc:
         status, body = "400 Bad Request", {"errors": exc.errors}
     except SourceUnavailable as exc:

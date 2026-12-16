@@ -17,7 +17,7 @@ az functionapp create -g "$RG" -n "$APP" --storage-account "$ST" \
   --flexconsumption-location "$LOC" --runtime python --runtime-version 3.13 -o none
 az functionapp config appsettings set -g "$RG" -n "$APP" --settings APP_PROVIDER=azure-functions -o none
 
-scripts/build.sh
+scripts/build.sh --quiet
 rm -f /tmp/azure-app.zip
 (cd src/providers/azure && zip -qr /tmp/azure-app.zip . -x 'local.settings.json' '.venv/*' '*__pycache__*')
 # Remote build: Azure installs requirements.txt for Linux.
