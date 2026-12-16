@@ -11,6 +11,7 @@ gcloud run deploy meetup-co2 \
   --base-image python313 \
   --region "$REGION" \
   --allow-unauthenticated \
+  --max-instances 1 \
   --set-env-vars APP_PROVIDER=cloud-run-functions
 
 echo "Cleanup: gcloud run services delete meetup-co2 --region $REGION"

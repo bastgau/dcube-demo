@@ -121,7 +121,7 @@ scripts/start-vercel.sh                                               # http://l
 `scripts/start-all.sh` runs the four providers at once (Ctrl+C stops them all).
 
 The `bruno/` folder is a [Bruno](https://www.usebruno.com) collection with every call, one folder
-per provider (Azure, Google, Amazon, Vercel) plus one for the deployed app (Vercel cloud). Run a request, a folder or the whole collection.
+per provider (Azure, Google, Amazon, Vercel) plus one per deployed app (Vercel cloud, Azure cloud, Google cloud, AWS cloud). Run a request, a folder or the whole collection.
 
 ## Deploy (CLI)
 

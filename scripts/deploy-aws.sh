@@ -3,10 +3,12 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+REGION=${REGION:-eu-west-3}
+
 scripts/build.sh --quiet
 cd src/providers/amazon
 sam build
-# First deployment: --guided asks the questions (stack name, region) and saves them in samconfig.toml.
-sam deploy --guided --stack-name meetup-co2
+sam deploy --stack-name meetup-co2 --region "$REGION" \
+  --resolve-s3 --capabilities CAPABILITY_IAM --no-confirm-changeset --no-fail-on-empty-changeset
 
-echo "Cleanup: (cd src/providers/amazon && sam delete --stack-name meetup-co2)"
+echo "Cleanup: (cd src/providers/amazon && sam delete --stack-name meetup-co2 --region $REGION)"
