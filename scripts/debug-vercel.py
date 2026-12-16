@@ -1,4 +1,4 @@
-"""Serves the Vercel function (src/providers/vercel/api/index.py) with uvicorn, port 3001."""
+"""Serves the Vercel function (src/providers/vercel/index.py) with uvicorn, port 3001."""
 
 import sys
 from importlib import import_module
@@ -11,11 +11,7 @@ import application  # noqa: F401
 import http_api  # noqa: F401
 
 ADAPTER = (
-    Path(__file__).resolve().parents[1]
-    / "src"
-    / "providers"
-    / "vercel"
-    / "api/index.py"
+    Path(__file__).resolve().parents[1] / "src" / "providers" / "vercel" / "index.py"
 )
 
 spec = spec_from_file_location("adapter", ADAPTER)

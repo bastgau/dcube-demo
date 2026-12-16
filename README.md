@@ -23,7 +23,7 @@ on Azure, `Mangum` on AWS Lambda, `uvicorn` on Cloud Run, nothing on Vercel.
   URL events) and Vercel (`vercel dev`).
 
 **Not verified:** none of the four deployments. In particular: the Cloud Run build from the
-`Procfile` and `.python-version`, the Vercel rewrite in production, and `sam build` without Docker.
+`Procfile` and `.python-version`, the Vercel `index.py` entrypoint in production, and `sam build` without Docker.
 
 ## Structure
 
@@ -37,7 +37,7 @@ src/http_api/                   <- THE HTTP LAYER: the FastAPI app (GET /stats, 
 src/providers/azure/            <- AZURE FUNCTIONS: function_app.py (AsgiFunctionApp), host.json
 src/providers/amazon/           <- AWS LAMBDA: handler.py (Mangum) + template.yaml (SAM)
 src/providers/google/           <- CLOUD RUN service: main.py + Procfile (uvicorn)
-src/providers/vercel/           <- VERCEL: api/index.py, vercel.json
+src/providers/vercel/           <- VERCEL: index.py (detected as a FastAPI app)
 tests/application/              <- business logic tests
 tests/providers/                <- adapter tests, without cloud or network
 pyproject.toml                  <- dependencies = [] + ruff rule that bans azure/boto3/google

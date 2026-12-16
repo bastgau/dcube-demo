@@ -6,7 +6,7 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-FILE = Path(__file__).resolve().parents[2] / "src/providers/vercel/api/index.py"
+FILE = Path(__file__).resolve().parents[2] / "src/providers/vercel/index.py"
 
 
 def test_vercel():
