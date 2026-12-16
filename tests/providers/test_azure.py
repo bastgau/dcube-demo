@@ -15,8 +15,8 @@ def call(**params):
     return FUNCTIONS["statistics"].get_user_function()(req)
 
 
-def test_a_single_http_function():
-    assert set(FUNCTIONS) == {"statistics"}
+def test_two_http_functions():
+    assert set(FUNCTIONS) == {"statistics", "file"}
     bindings = json.loads(FUNCTIONS["statistics"].get_function_json())["bindings"]
     assert {b["type"] for b in bindings} == {"httpTrigger", "http"}
 
@@ -37,3 +37,9 @@ def test_invalid_parameter():
 
 def test_source_down(source_down):
     assert call().status_code == 502
+
+
+def test_file():
+    req = func.HttpRequest(method="GET", url="/file", body=b"")
+    resp = FUNCTIONS["file"].get_user_function()(req)
+    assert (resp.status_code, json.loads(resp.get_body())["rows"]) == (200, 132)

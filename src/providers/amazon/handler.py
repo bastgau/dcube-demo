@@ -3,7 +3,12 @@
 import json
 import os
 
-from application import InvalidParameters, SourceUnavailable, compute_statistics
+from application import (
+    InvalidParameters,
+    SourceUnavailable,
+    compute_statistics,
+    describe_file,
+)
 
 
 def provider() -> str:
@@ -19,12 +24,14 @@ def respond(body: dict, status: int = 200) -> dict:
 
 
 def handler(event: dict, context) -> dict:
-    """GET /stats?from=2000 : download, compute, return."""
+    """GET /stats?from=2000 : download, compute, return. GET /file : describe the file."""
     method = event["requestContext"]["http"]["method"]
     path = event.get("rawPath", "/").rstrip("/")
-    if (method, path) != ("GET", "/stats"):
+    if method != "GET" or path not in ("/stats", "/file"):
         return respond({"errors": [f"unknown route: {method} {path}"]}, 404)
     try:
+        if path == "/file":
+            return respond(describe_file())
         return respond(compute_statistics(event.get("queryStringParameters") or {}))
     except InvalidParameters as exc:
         return respond({"errors": exc.errors}, 400)

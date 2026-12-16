@@ -58,6 +58,21 @@ def read_measures(csv_text: str) -> list[Measure]:
     return sorted(measures, key=lambda m: m.month)
 
 
+def describe(csv_text: str) -> dict:
+    """What the file contains: size, rows, columns, period covered, missing values."""
+    reader = csv.DictReader(io.StringIO(csv_text))
+    rows = sum(1 for _ in reader)
+    measures = read_measures(csv_text)
+    return {
+        "size_bytes": len(csv_text.encode("utf-8")),
+        "columns": list(reader.fieldnames or []),
+        "rows": rows,
+        "missing_values": rows - len(measures),
+        "first_month": measures[0].month if measures else None,
+        "last_month": measures[-1].month if measures else None,
+    }
+
+
 def yearly_means(measures: list[Measure]) -> dict[int, float]:
     by_year: dict[int, list[float]] = {}
     for m in measures:

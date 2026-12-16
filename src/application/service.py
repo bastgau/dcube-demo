@@ -3,7 +3,7 @@
 from collections.abc import Callable
 from datetime import UTC, datetime
 
-from application.analysis import analyze
+from application.analysis import analyze, describe
 from application.parameters import validate_parameters
 from application.source import CO2_URL, download
 
@@ -23,4 +23,14 @@ def compute_statistics(
         "computed_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "from": parameters.from_year,
         **statistics.to_dict(),
+    }
+
+
+def describe_file(download_csv: Callable[[str], str] | None = None) -> dict:
+    """Downloads the CSV and describes it. May raise SourceUnavailable (source error)."""
+    content = (download_csv or download)(CO2_URL)
+    return {
+        "source": CO2_URL,
+        "checked_at": datetime.now(UTC).isoformat(timespec="seconds"),
+        **describe(content),
     }

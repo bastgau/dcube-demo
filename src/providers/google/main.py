@@ -4,7 +4,12 @@ import os
 
 import functions_framework
 
-from application import InvalidParameters, SourceUnavailable, compute_statistics
+from application import (
+    InvalidParameters,
+    SourceUnavailable,
+    compute_statistics,
+    describe_file,
+)
 
 
 def provider() -> str:
@@ -13,14 +18,16 @@ def provider() -> str:
 
 @functions_framework.http
 def statistics(request):
-    """Entry point (--target=statistics). GET /stats?from=2000. `request` is a Flask request."""
+    """Entry point (--target=statistics). GET /stats?from=2000 and GET /file. `request` is a Flask request."""
     path = request.path.rstrip("/")
-    if (request.method, path) != ("GET", "/stats"):
+    if request.method != "GET" or path not in ("/stats", "/file"):
         return {
             "errors": [f"unknown route: {request.method} {path}"],
             "provider": provider(),
         }, 404
     try:
+        if path == "/file":
+            return {**describe_file(), "provider": provider()}, 200
         return {
             **compute_statistics(request.args.to_dict()),
             "provider": provider(),

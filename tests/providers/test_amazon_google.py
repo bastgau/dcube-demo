@@ -22,6 +22,8 @@ def test_amazon():
     assert (r["statusCode"], body["count"], body["provider"]) == (200, 24, "aws-lambda")
     assert handler.handler(event("/stats", {"from": "x"}), None)["statusCode"] == 400
     assert handler.handler(event("/other"), None)["statusCode"] == 404
+    r = handler.handler(event("/file"), None)
+    assert (r["statusCode"], json.loads(r["body"])["rows"]) == (200, 132)
 
 
 def test_amazon_source_down(source_down):
@@ -39,3 +41,6 @@ def test_google():
     assert (status, body["count"], body["provider"]) == (200, 24, "cloud-run-functions")
     with app.test_request_context("/stats?from=x"):
         assert main.statistics(flask.request)[1] == 400
+    with app.test_request_context("/file"):
+        body, status = main.statistics(flask.request)
+    assert (status, body["rows"]) == (200, 132)

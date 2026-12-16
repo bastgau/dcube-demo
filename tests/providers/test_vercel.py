@@ -44,3 +44,5 @@ def test_vercel(url):
     status, body = get(f"{url}/stats?from=2024")
     assert (status, body["count"], body["provider"]) == (200, 24, "vercel")
     assert get(f"{url}/stats?from=x")[0] == 400
+    status, body = get(f"{url}/file")
+    assert (status, body["rows"]) == (200, 132)

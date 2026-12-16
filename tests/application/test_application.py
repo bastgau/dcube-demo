@@ -6,6 +6,7 @@ from application import (
     InvalidParameters,
     analyze,
     compute_statistics,
+    describe_file,
     validate_parameters,
 )
 from application.analysis import read_measures
@@ -60,3 +61,14 @@ def test_service_without_network():
     assert result["from"] == 2005
     assert result["first_month"] == "2005-01"
     assert result["source"].startswith("https://")
+
+
+def test_describe_file():
+    info = describe_file(download_csv=lambda url: CSV)
+    assert (info["rows"], info["missing_values"], info["size_bytes"]) == (
+        145,
+        1,
+        len(CSV),
+    )
+    assert (info["first_month"], info["last_month"]) == ("2000-01", "2011-12")
+    assert info["columns"][:3] == ["Date", "Decimal Date", "Average"]

@@ -7,9 +7,9 @@ Pure Python, standard library only, no cloud SDK.
 - `service`    : chains the three; this is what the adapters (src/providers/) call
 """
 
-from application.analysis import Statistics, analyze
+from application.analysis import Statistics, analyze, describe
 from application.parameters import InvalidParameters, Parameters, validate_parameters
-from application.service import compute_statistics
+from application.service import compute_statistics, describe_file
 from application.source import CO2_URL, SourceUnavailable, download
 
 __all__ = [
@@ -20,6 +20,8 @@ __all__ = [
     "Statistics",
     "analyze",
     "compute_statistics",
+    "describe",
+    "describe_file",
     "download",
     "validate_parameters",
 ]

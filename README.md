@@ -1,7 +1,7 @@
 # Demo: pure Python business logic, served by Azure Functions (and elsewhere)
 
-Targets: Azure Functions, AWS Lambda, Google Cloud Run functions and Vercel Functions, with a single
-HTTP trigger everywhere. Vercel is the only target with a free plan (Hobby).
+Targets: Azure Functions, AWS Lambda, Google Cloud Run functions and Vercel Functions, with the same
+two HTTP routes everywhere (GET /stats and GET /file). Vercel is the only target with a free plan (Hobby).
 
 **The scenario**: a `GET /stats?from=2000` call downloads the monthly CO2 record from Mauna Loa
 (NOAA, a CSV of about 40 KB republished on GitHub by the open source project
