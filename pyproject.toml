@@ -15,6 +15,7 @@ dev = [
     "azure-functions>=1.24",
     "functions-framework>=3.9",
     "sqlfluff>=4.6",
+    "debugpy>=1.8.22",
 ]
 
 # Only src/application is packaged (installed in editable mode by `uv sync`).

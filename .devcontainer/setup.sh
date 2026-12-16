@@ -56,9 +56,32 @@ title "AWS SAM CLI via uv" \
 uv tool install aws-sam-cli
 ok
 
-title "Azure Functions Core Tools via npm" \
+title "Azure CLI via apt-get" \
+  "Creates the Azure resources and deploys the function (scripts/deploy-azure.sh)."
+curl -fsSL https://packages.microsoft.com/keys/microsoft.asc \
+  | sudo gpg --dearmor --yes -o /usr/share/keyrings/microsoft-prod.gpg
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/microsoft-prod.gpg] https://packages.microsoft.com/repos/azure-cli/ noble main" \
+  | sudo tee /etc/apt/sources.list.d/azure-cli.list >/dev/null
+sudo apt-get update
+sudo apt-get install -y --no-install-recommends azure-cli
+ok
+
+title "Azure Functions Core Tools via apt-get" \
   "Runs the Azure function on your machine with func start, before it goes to the cloud."
-npm install -g azure-functions-core-tools@4
+# Pinned: 4.14.0 and later miss files of the Python worker on Linux ARM64
+# (https://github.com/Azure/azure-functions-core-tools/issues/5772).
+# Not a devcontainer feature: with Podman, apt cannot write to /tmp while the image is built.
+curl -fsSL https://packages.microsoft.com/keys/microsoft.asc \
+  | sudo gpg --dearmor --yes -o /usr/share/keyrings/microsoft-prod.gpg
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/microsoft-prod.gpg] https://packages.microsoft.com/ubuntu/24.04/prod noble main" \
+  | sudo tee /etc/apt/sources.list.d/azure-functions-core-tools.list >/dev/null
+sudo apt-get update
+sudo apt-get install -y --no-install-recommends libicu-dev azure-functions-core-tools=4.13.0-1
+ok
+
+title "Azurite via npm" \
+  "Emulates Azure Storage on your machine, for func start (scripts/start-azure.sh)."
+npm install -g azurite
 ok
 
 title "Vercel CLI via npm" \

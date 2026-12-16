@@ -1,2 +1,6 @@
 # Copy of the business logic made by scripts/build.sh: the source of truth is src/application.
 application/
+
+.python_packages
+__pycache__
+.venv

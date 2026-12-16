@@ -7,6 +7,10 @@ cd "$(dirname "$0")/.."
 
 for target in src/providers/*/; do
   rm -rf "${target}application"
+  echo "business logic removed from ${target}application"
+done
+
+for target in src/providers/*/; do
   cp -r src/application "${target}application"
   find "${target}application" -name __pycache__ -type d -prune -exec rm -rf {} +
   echo "business logic copied to ${target}application"

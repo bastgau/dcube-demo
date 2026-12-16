@@ -1,9 +1,8 @@
 {
   "name": "demo-functions",
-  "image": "mcr.microsoft.com/devcontainers/python:3.13-bookworm",
+  "image": "ghcr.io/shibayan/devcontainers/azure-functions-python-base:3.13-noble",
   "features": {
     "ghcr.io/devcontainers/features/github-cli:1": {},
-    "ghcr.io/devcontainers/features/azure-cli:1": {},
     "ghcr.io/devcontainers/features/aws-cli:1": {},
     "ghcr.io/devcontainers/features/node:1": { "version": "24" }
   },
@@ -23,7 +22,7 @@
     "CLAUDE_CONFIG_DIR": "/home/vscode/.claude"
   },
   "postCreateCommand": "bash .devcontainer/setup.sh",
-  "forwardPorts": [3000, 7071, 8080],
+  "forwardPorts": [3000, 3001, 3002, 7071, 8080],
   "remoteUser": "vscode",
   "customizations": {
     "vscode": {
@@ -33,6 +32,7 @@
         "charliermarsh.ruff",
         "ms-azuretools.vscode-azurefunctions",
         "ms-python.python",
+        "ms-python.python",
         "sqlfluff.vscode-sqlfluff"
       ],
       "settings": {
@@ -41,8 +41,9 @@
         "files.trimTrailingWhitespace": true,
         "sqlfluff.executablePath": "${workspaceFolder}/.venv/bin/sqlfluff",
         "files.exclude": {
-          "**/.venv": true,
+          "**/.pytest_cache": true,
           "**/.ruff_cache": true,
+          "**/.venv": true,
           "**/__pycache__": true
         },
         "python.defaultInterpreterPath": "${containerWorkspaceFolder}/.venv/bin/python",

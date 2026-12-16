@@ -1,0 +1,29 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "func: host start",
+      "type": "shell",
+      "command": "scripts/start-azure.sh",
+      "options": {
+        "cwd": "${workspaceFolder}",
+        // Debug only: the worker waits for VS Code on port 9091 (launch.json). Saving a file stops
+        // the server (func must not restart it by itself first).
+        "env": {
+          "languageWorkers__python__arguments": "-m debugpy --listen 127.0.0.1:9091",
+          "AzureFunctionsJobHost__fileWatchingEnabled": "false",
+          "STOP_ON_SAVE": "1"
+        }
+      },
+      "isBackground": true,
+      "problemMatcher": {
+        "pattern": { "regexp": "^$" },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "Azure Functions Core Tools",
+          "endsPattern": "Worker process started and initialized"
+        }
+      }
+    }
+  ]
+}

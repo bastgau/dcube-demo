@@ -1,4 +1,4 @@
-"""Vercel adapter: the `handler` class runs in a real local HTTP server (standard library).
+"""Vercel adapter: the WSGI `app` runs in a real local HTTP server (standard library).
 Does not replace `vercel dev` or a deployment."""
 
 import importlib.util
@@ -6,8 +6,8 @@ import json
 import threading
 import urllib.error
 import urllib.request
-from http.server import HTTPServer
 from pathlib import Path
+from wsgiref.simple_server import make_server
 
 import pytest
 
@@ -26,7 +26,7 @@ def url():
     spec = importlib.util.spec_from_file_location("vercel_index", FILE)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    server = HTTPServer(("127.0.0.1", 0), module.handler)
+    server = make_server("127.0.0.1", 0, module.app)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     yield f"http://127.0.0.1:{server.server_port}"
     server.shutdown()

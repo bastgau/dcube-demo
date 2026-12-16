@@ -13,15 +13,23 @@
       "name": "Cloud Run function (debug, port 8080)",
       "type": "debugpy",
       "request": "launch",
-      "module": "functions_framework",
-      "args": [
-        "--source",
-        "src/providers/google/main.py",
-        "--target",
-        "statistics",
-        "--port",
-        "8080"
-      ],
+      "program": "${workspaceFolder}/scripts/debug-gcp.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Vercel function (debug, port 3001)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/debug-vercel.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Lambda function (debug, port 3002)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/debug-amazon.py",
       "cwd": "${workspaceFolder}",
       "console": "integratedTerminal"
     },
@@ -40,6 +48,16 @@
       "request": "launch",
       "command": "prek run --all-files",
       "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "Attach to Python Functions",
+      "type": "debugpy",
+      "request": "attach",
+      "connect": {
+        "host": "localhost",
+        "port": 9091
+      },
+      "preLaunchTask": "func: host start"
     }
   ]
 }

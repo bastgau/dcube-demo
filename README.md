@@ -90,8 +90,10 @@ Claude Code (`~/.claude`), the host's `~/.ssh` mounted read-only, jq, uv, prek, 
 sqlfluff / prettier hooks, VS Code extensions, and `scripts/clear-workspace.sh` to start again from
 scratch.
 
-Added for the demo: Python **3.13** image (instead of 3.14), Azure CLI, AWS CLI and Node.js
-features, then in `setup.sh`: AWS SAM CLI, Azure Functions Core Tools, Vercel CLI, Google Cloud CLI
+Added for the demo: Azure Functions Python **3.13** image (from shibayan/devcontainers) with Core
+Tools pinned to **4.13.0** (4.14.0 and later are broken on Linux ARM64, see
+Azure/azure-functions-core-tools#5772), AWS CLI and Node.js
+features, then in `setup.sh`: AWS SAM CLI, Azure CLI, Azure Functions Core Tools, Vercel CLI, Google Cloud CLI
 and zip. Forwarded ports: 3000 (vercel dev), 7071 (func start), 8080 (functions-framework). Two more
 prek hooks: the business logic guard rail and pytest.
 
