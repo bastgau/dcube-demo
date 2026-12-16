@@ -119,3 +119,13 @@ def analyze(csv_text: str, from_year: int | None = None) -> Statistics:
         },
         yearly_increase_10y_ppm=slope,
     )
+
+
+# DEMO of the guard rail: uncomment the function below, then try to commit. The business logic must
+# not depend on a cloud SDK, so ruff (rule TID251) refuses this `import boto3`.
+#
+# def save_to_s3(statistics: Statistics, bucket: str) -> None:
+#     import boto3
+#
+#     body = str(statistics.to_dict())
+#     boto3.client("s3").put_object(Bucket=bucket, Key="co2.json", Body=body)
