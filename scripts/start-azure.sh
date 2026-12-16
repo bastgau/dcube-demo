@@ -4,6 +4,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+[ -n "${SKIP_BUILD:-}" ] || scripts/build.sh --quiet # SKIP_BUILD: start-all.sh already did it
+
 source .venv/bin/activate   # func needs the `application` package installed in .venv
 # AzureWebJobsStorage=UseDevelopmentStorage=true (local.settings.json) needs Azurite.
 # Start it unless it already runs, and stop it when func stops.

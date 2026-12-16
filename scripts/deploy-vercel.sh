@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-scripts/build.sh
+scripts/build.sh --quiet
 cd src/providers/vercel
 vercel deploy --prod
 

@@ -48,8 +48,8 @@ demo.sh                         <- same requests sent to each URL
 ```
 
 Each `src/providers/<cloud>` folder is the root of what gets deployed to that cloud.
-`scripts/build.sh` copies the shared code into it before each deployment (the copies are ignored by
-git). Locally, `uv sync` installs it in editable mode: no copy needed.
+`scripts/build.sh` copies the shared code into it: the deploy and start scripts run it (`--quiet`);
+the copies are ignored by git. Locally, `uv sync` installs it in editable mode: no copy needed.
 
 ## Vercel, the free option (checked on December 15, 2026 in the Vercel docs)
 
@@ -96,7 +96,7 @@ To debug, press F5 and pick the provider. Saving a file then stops the server. `
 documentation.
 
 The `bruno/` folder is a [Bruno](https://www.usebruno.com) collection with every call, one folder
-per server (FastAPI, Azure, Google, Amazon, Vercel). Run a request, a folder or the whole collection.
+per server (FastAPI, Azure, Google, Amazon, Vercel) plus one for the deployed app (Vercel cloud). Run a request, a folder or the whole collection.
 
 ## Deploy (CLI)
 
