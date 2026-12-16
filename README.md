@@ -96,7 +96,7 @@ To debug, press F5 and pick the provider. Saving a file then stops the server. `
 documentation.
 
 The `bruno/` folder is a [Bruno](https://www.usebruno.com) collection with every call, one folder
-per server (FastAPI, Azure, Google, Amazon, Vercel) plus one per deployed app (Vercel cloud, Azure cloud, Google cloud). Run a request, a folder or the whole collection.
+per server (FastAPI, Azure, Google, Amazon, Vercel) plus one per deployed app (Vercel cloud, Azure cloud, Google cloud, AWS cloud). Run a request, a folder or the whole collection.
 
 ## Deploy (CLI)
 
