@@ -82,6 +82,8 @@ prek hooks: the business logic guard rail and pytest.
 uv sync                      # done by setup.sh in the dev container
 uv run pytest                # business logic + adapters, no cloud, no network
 
+scripts/start-all.sh         # everything below at once, Ctrl+C stops all
+scripts/start-api.sh         # http://localhost:8000, FastAPI alone, without any provider
 scripts/start-azure.sh       # http://localhost:7071
 scripts/start-gcp.sh         # http://localhost:8080
 scripts/start-amazon.sh      # http://localhost:3002
@@ -92,6 +94,9 @@ scripts/start-vercel.sh      # http://localhost:3000, requires `vercel login`
 
 To debug, press F5 and pick the provider. Saving a file then stops the server. `/docs` shows the API
 documentation.
+
+The `bruno/` folder is a [Bruno](https://www.usebruno.com) collection with every call, one folder
+per server (FastAPI, Azure, Google, Amazon, Vercel). Run a request, a folder or the whole collection.
 
 ## Deploy (CLI)
 

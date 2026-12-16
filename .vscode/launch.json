@@ -10,23 +10,7 @@
       "console": "integratedTerminal"
     },
     {
-      "name": "Cloud Run service (debug, port 8080)",
-      "type": "debugpy",
-      "request": "launch",
-      "program": "${workspaceFolder}/scripts/debug-gcp.py",
-      "cwd": "${workspaceFolder}",
-      "console": "integratedTerminal"
-    },
-    {
-      "name": "Vercel function (debug, port 3001)",
-      "type": "debugpy",
-      "request": "launch",
-      "program": "${workspaceFolder}/scripts/debug-vercel.py",
-      "cwd": "${workspaceFolder}",
-      "console": "integratedTerminal"
-    },
-    {
-      "name": "Lambda function (debug, port 3002)",
+      "name": "Amazon",
       "type": "debugpy",
       "request": "launch",
       "program": "${workspaceFolder}/scripts/debug-amazon.py",
@@ -34,7 +18,41 @@
       "console": "integratedTerminal"
     },
     {
-      "name": "Tests (pytest)",
+      "name": "Azure",
+      "type": "debugpy",
+      "request": "attach",
+      "connect": {
+        "host": "localhost",
+        "port": 9091
+      },
+      "preLaunchTask": "func: host start"
+    },
+    {
+      "name": "FastAPI",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/debug-api.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Google",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/debug-gcp.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Vercel",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/debug-vercel.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Tests",
       "type": "debugpy",
       "request": "launch",
       "module": "pytest",
@@ -43,21 +61,11 @@
       "console": "integratedTerminal"
     },
     {
-      "name": "Hooks (prek run --all-files)",
+      "name": "Hooks Pre-Commit",
       "type": "node-terminal",
       "request": "launch",
       "command": "prek run --all-files",
       "cwd": "${workspaceFolder}"
-    },
-    {
-      "name": "Attach to Python Functions",
-      "type": "debugpy",
-      "request": "attach",
-      "connect": {
-        "host": "localhost",
-        "port": 9091
-      },
-      "preLaunchTask": "func: host start"
     }
   ]
 }

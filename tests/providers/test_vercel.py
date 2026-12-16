@@ -25,3 +25,11 @@ def test_vercel():
 
     r = client.get("/file")
     assert (r.status_code, r.json()["rows"]) == (200, 132)
+
+
+def test_local_run_keeps_the_provider_name(monkeypatch):
+    from http_api import create_app
+
+    monkeypatch.setenv("APP_PROVIDER", "local")
+    r = TestClient(create_app("vercel")).get("/stats?from=x")
+    assert r.json()["provider"] == "vercel (local)"

@@ -19,11 +19,14 @@ from application import (
 
 
 def create_app(default_provider: str) -> FastAPI:
-    """`default_provider` is returned in every answer, unless APP_PROVIDER overrides it."""
+    """`default_provider` is returned in every answer. APP_PROVIDER=local (set by the dev
+    container) adds " (local)" to it; any other value of APP_PROVIDER replaces it."""
     app = FastAPI(title="CO2 statistics")
 
     def respond(body: dict, status: int = 200) -> JSONResponse:
         provider = os.getenv("APP_PROVIDER", default_provider)
+        if provider == "local":
+            provider = f"{default_provider} (local)"
         return JSONResponse({**body, "provider": provider}, status_code=status)
 
     @app.exception_handler(InvalidParameters)
@@ -47,3 +50,7 @@ def create_app(default_provider: str) -> FastAPI:
         return respond(describe_file())
 
     return app
+
+
+# The API on its own, without any provider: uvicorn http_api:app (scripts/start-api.sh).
+app = create_app("fastapi")
