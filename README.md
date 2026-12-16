@@ -83,6 +83,7 @@ uv sync                      # done by setup.sh in the dev container
 uv run pytest                # business logic + adapters, no cloud, no network
 
 scripts/start-all.sh         # everything below at once, Ctrl+C stops all
+scripts/stop-all.sh          # stops every local server still running (--list only shows them)
 scripts/start-api.sh         # http://localhost:8000, FastAPI alone, without any provider
 scripts/start-azure.sh       # http://localhost:7071
 scripts/start-gcp.sh         # http://localhost:8080
