@@ -118,6 +118,11 @@ scripts/build.sh && cd src/providers/vercel && vercel dev               # http:/
 `func start` needs to find the `application` package: it is installed in editable mode in `.venv`
 (hence the `source .venv/bin/activate`). Otherwise, `scripts/build.sh` copies it.
 
+`scripts/start-all.sh` runs the four providers at once (Ctrl+C stops them all).
+
+The `bruno/` folder is a [Bruno](https://www.usebruno.com) collection with every call, one folder
+per provider (Azure, Google, Amazon, Vercel). Run a request, a folder or the whole collection.
+
 ## Deploy (CLI)
 
 ```bash

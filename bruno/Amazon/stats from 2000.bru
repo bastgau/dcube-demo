@@ -1,0 +1,20 @@
+meta {
+  name: stats from 2000
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/stats?from=2000
+  body: none
+  auth: none
+}
+
+params:query {
+  from: 2000
+}
+
+assert {
+  res.status: eq 200
+  res.body.from: eq 2000
+}

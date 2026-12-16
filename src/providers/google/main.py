@@ -13,7 +13,9 @@ from application import (
 
 
 def provider() -> str:
-    return os.getenv("APP_PROVIDER", "cloud-run-functions")
+    # APP_PROVIDER=local (set by the dev container) keeps the name and adds " (local)".
+    value = os.getenv("APP_PROVIDER", "cloud-run-functions")
+    return "cloud-run-functions (local)" if value == "local" else value
 
 
 @functions_framework.http

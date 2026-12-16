@@ -20,7 +20,9 @@ app = func.FunctionApp(http_auth_level=func.AuthLevel.ANONYMOUS)
 
 
 def provider() -> str:
-    return os.getenv("APP_PROVIDER", "azure-functions")
+    # APP_PROVIDER=local (set by the dev container) keeps the name and adds " (local)".
+    value = os.getenv("APP_PROVIDER", "azure-functions")
+    return "azure-functions (local)" if value == "local" else value
 
 
 def respond(body: dict, status: int = 200) -> func.HttpResponse:

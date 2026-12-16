@@ -12,7 +12,9 @@ from application import (
 
 
 def provider() -> str:
-    return os.getenv("APP_PROVIDER", "aws-lambda")
+    # APP_PROVIDER=local (set by the dev container) keeps the name and adds " (local)".
+    value = os.getenv("APP_PROVIDER", "aws-lambda")
+    return "aws-lambda (local)" if value == "local" else value
 
 
 def respond(body: dict, status: int = 200) -> dict:

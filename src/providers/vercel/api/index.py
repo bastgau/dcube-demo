@@ -24,7 +24,9 @@ from application import (
 
 
 def provider() -> str:
-    return os.getenv("APP_PROVIDER", "vercel")
+    # APP_PROVIDER=local (set by the dev container) keeps the name and adds " (local)".
+    value = os.getenv("APP_PROVIDER", "vercel")
+    return "vercel (local)" if value == "local" else value
 
 
 def app(environ, start_response):
