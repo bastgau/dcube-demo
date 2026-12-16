@@ -6,12 +6,12 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 for target in src/providers/*/; do
-  rm -rf "${target}application"
-  echo "business logic removed from ${target}application"
+  rm -rf "${target}application" "${target}http_api"
+  echo "shared code removed from ${target}"
 done
 
 for target in src/providers/*/; do
-  cp -r src/application "${target}application"
-  find "${target}application" -name __pycache__ -type d -prune -exec rm -rf {} +
-  echo "business logic copied to ${target}application"
+  cp -r src/application src/http_api "${target}"
+  find "${target}application" "${target}http_api" -name __pycache__ -type d -prune -exec rm -rf {} +
+  echo "shared code copied to ${target}"
 done

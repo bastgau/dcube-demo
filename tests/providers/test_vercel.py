@@ -1,46 +1,27 @@
-"""Vercel adapter: the WSGI `app` runs in a real local HTTP server (standard library).
+"""Vercel adapter, without Vercel: the ASGI `app` is called by FastAPI's test client.
 Does not replace `vercel dev` or a deployment."""
 
 import importlib.util
-import json
-import threading
-import urllib.error
-import urllib.request
 from pathlib import Path
-from wsgiref.simple_server import make_server
 
-import pytest
+from fastapi.testclient import TestClient
 
-FILE = (
-    Path(__file__).resolve().parents[2]
-    / "src"
-    / "providers"
-    / "vercel"
-    / "api"
-    / "index.py"
-)
+FILE = Path(__file__).resolve().parents[2] / "src/providers/vercel/api/index.py"
 
 
-@pytest.fixture
-def url():
+def test_vercel():
     spec = importlib.util.spec_from_file_location("vercel_index", FILE)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    server = make_server("127.0.0.1", 0, module.app)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
-    yield f"http://127.0.0.1:{server.server_port}"
-    server.shutdown()
+    client = TestClient(module.app)
 
+    r = client.get("/stats?from=2024")
+    assert (r.status_code, r.json()["count"], r.json()["provider"]) == (
+        200,
+        24,
+        "vercel",
+    )
+    assert client.get("/stats?from=x").status_code == 400
 
-def get(url):
-    try:
-        with urllib.request.urlopen(url) as r:
-            return r.status, json.loads(r.read())
-    except urllib.error.HTTPError as e:
-        return e.code, json.loads(e.read())
-
-
-def test_vercel(url):
-    status, body = get(f"{url}/stats?from=2024")
-    assert (status, body["count"], body["provider"]) == (200, 24, "vercel")
-    assert get(f"{url}/stats?from=x")[0] == 400
+    r = client.get("/file")
+    assert (r.status_code, r.json()["rows"]) == (200, 132)

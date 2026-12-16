@@ -10,7 +10,7 @@
       "console": "integratedTerminal"
     },
     {
-      "name": "Cloud Run function (debug, port 8080)",
+      "name": "Cloud Run service (debug, port 8080)",
       "type": "debugpy",
       "request": "launch",
       "program": "${workspaceFolder}/scripts/debug-gcp.py",

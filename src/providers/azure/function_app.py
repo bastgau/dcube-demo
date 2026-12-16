@@ -1,37 +1,8 @@
-"""AZURE FUNCTIONS ADAPTER (Python v2 programming model). The only file that knows about Azure.
-
-One HTTP trigger: read the query string, call the business logic (package `application`,
-in src/application), return the result as JSON.
-"""
-
-import json
-import os
+"""AZURE FUNCTIONS ADAPTER: runs the FastAPI app (package `http_api`) as an Azure function."""
 
 import azure.functions as func
 
-from application import InvalidParameters, SourceUnavailable, compute_statistics
+from http_api import create_app
 
-app = func.FunctionApp(http_auth_level=func.AuthLevel.ANONYMOUS)
-
-
-def provider() -> str:
-    return os.getenv("APP_PROVIDER", "azure-functions")
-
-
-def respond(body: dict, status: int = 200) -> func.HttpResponse:
-    return func.HttpResponse(
-        json.dumps({**body, "provider": provider()}),
-        status_code=status,
-        mimetype="application/json",
-    )
-
-
-# GET /stats?from=2000 : download, compute, return.
-@app.route(route="stats", methods=["GET"])
-def statistics(req: func.HttpRequest) -> func.HttpResponse:
-    try:
-        return respond(compute_statistics(dict(req.params)))
-    except InvalidParameters as exc:
-        return respond({"errors": exc.errors}, 400)
-    except SourceUnavailable as exc:
-        return respond({"errors": [str(exc)]}, 502)
+web = create_app("azure-functions")
+app = func.AsgiFunctionApp(app=web, http_auth_level=func.AuthLevel.ANONYMOUS)

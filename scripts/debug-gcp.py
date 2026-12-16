@@ -1,17 +1,22 @@
-"""Serves the Cloud Run function (src/providers/google/main.py) for the VS Code debugger (F5)."""
+"""Serves the Cloud Run service (src/providers/google/main.py) with uvicorn, port 8080."""
 
+import sys
 from importlib import import_module
+from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 
-from functions_framework import create_app  # noqa: TID251 (local debug runner)
-
-# Imported before the adapter, so that it is src/application (where the breakpoints are set)
-# and not the copy that scripts/build.sh puts in the Google folder.
+# Imported before the adapter, so that they come from src/ (where the breakpoints are set)
+# and not from the copies that scripts/build.sh puts in the provider folder.
 import application  # noqa: F401
+import http_api  # noqa: F401
 
-serve = import_module("debug-server").serve  # hyphen: no import statement
-ROOT = Path(__file__).resolve().parents[1]
-GOOGLE = ROOT / "src" / "providers" / "google"
+ADAPTER = (
+    Path(__file__).resolve().parents[1] / "src" / "providers" / "google" / "main.py"
+)
 
-app = create_app(target="statistics", source=str(GOOGLE / "main.py"))
-serve(app, 8080, (ROOT / "src" / "application", GOOGLE))
+spec = spec_from_file_location("adapter", ADAPTER)
+adapter = module_from_spec(spec)
+spec.loader.exec_module(adapter)
+
+serve = import_module("debug-server").serve_asgi  # hyphen: no import statement
+serve(adapter.app, 8080, ADAPTER.parent, "--keep-running" in sys.argv)

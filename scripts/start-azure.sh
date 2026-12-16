@@ -20,7 +20,7 @@ if [ -n "${STOP_ON_SAVE:-}" ]; then
   stamp=$(mktemp)
   (
     while sleep 1; do
-      if [ -n "$(find . ../../application -maxdepth 1 \( -name '*.py' -o -name '*.json' \) -newer "$stamp")" ]; then
+      if [ -n "$(find . ../../application ../../http_api -maxdepth 1 \( -name '*.py' -o -name '*.json' \) -newer "$stamp")" ]; then
         echo "File saved: stopping the server."
         pkill -P $$ -x func
         break

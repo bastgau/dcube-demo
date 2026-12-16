@@ -1,31 +1,5 @@
-"""GOOGLE CLOUD RUN FUNCTIONS ADAPTER (functions-framework). The only file that knows about GCP."""
+"""GOOGLE CLOUD RUN ADAPTER: a Cloud Run service (not a function) running the FastAPI app."""
 
-import os
+from http_api import create_app
 
-import functions_framework
-
-from application import InvalidParameters, SourceUnavailable, compute_statistics
-
-
-def provider() -> str:
-    return os.getenv("APP_PROVIDER", "cloud-run-functions")
-
-
-@functions_framework.http
-def statistics(request):
-    """Entry point (--target=statistics). GET /stats?from=2000. `request` is a Flask request."""
-    path = request.path.rstrip("/")
-    if (request.method, path) != ("GET", "/stats"):
-        return {
-            "errors": [f"unknown route: {request.method} {path}"],
-            "provider": provider(),
-        }, 404
-    try:
-        return {
-            **compute_statistics(request.args.to_dict()),
-            "provider": provider(),
-        }, 200
-    except InvalidParameters as exc:
-        return {"errors": exc.errors, "provider": provider()}, 400
-    except SourceUnavailable as exc:
-        return {"errors": [str(exc)], "provider": provider()}, 502
+app = create_app("cloud-run")

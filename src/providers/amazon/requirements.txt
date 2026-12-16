@@ -1,1 +1,4 @@
-# No dependency: the business logic is copied here by scripts/build.sh.
+# Installed by sam build.
+# The shared code (application/, http_api/) is copied here by scripts/build.sh.
+fastapi>=0.115,<1
+mangum>=0.19,<1

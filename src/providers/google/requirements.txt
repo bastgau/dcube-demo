@@ -1,3 +1,4 @@
-# Read by Cloud Run functions at deployment.
-# The business logic (application/) is copied here by scripts/build.sh.
-functions-framework>=3.9,<4
+# Read by Cloud Run at deployment.
+# The shared code (application/, http_api/) is copied here by scripts/build.sh.
+fastapi>=0.115,<1
+uvicorn>=0.30,<1

@@ -1,28 +1,22 @@
-"""Azure adapter, without Azure: the function is called as the host would call it.
+"""Azure adapter, without Azure: a request goes through the same bridge as on the host.
 Does not replace a run with `func start`."""
 
+import asyncio
 import json
 
 import azure.functions as func
 import function_app
 
-# get_functions() can only be called once (it checks that names are unique).
-FUNCTIONS = {f.get_function_name(): f for f in function_app.app.get_functions()}
 
-
-def call(**params):
-    req = func.HttpRequest(method="GET", url="/stats", body=b"", params=params)
-    return FUNCTIONS["statistics"].get_user_function()(req)
-
-
-def test_a_single_http_function():
-    assert set(FUNCTIONS) == {"statistics"}
-    bindings = json.loads(FUNCTIONS["statistics"].get_function_json())["bindings"]
-    assert {b["type"] for b in bindings} == {"httpTrigger", "http"}
+def call(query: str = ""):
+    req = func.HttpRequest(
+        method="GET", url=f"http://localhost/stats{query}", body=b"", headers={}
+    )
+    return asyncio.run(func.AsgiMiddleware(function_app.web).handle_async(req))
 
 
 def test_stats():
-    resp = call(**{"from": "2020"})
+    resp = call("?from=2020")
     body = json.loads(resp.get_body())
     assert (resp.status_code, body["first_month"], body["provider"]) == (
         200,
@@ -32,7 +26,7 @@ def test_stats():
 
 
 def test_invalid_parameter():
-    assert call(**{"from": "abc"}).status_code == 400
+    assert call("?from=abc").status_code == 400
 
 
 def test_source_down(source_down):

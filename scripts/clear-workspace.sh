@@ -5,8 +5,8 @@ set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."   # project root, wherever the script is run from
 
 for target in src/providers/*/; do
-  rm -rf "${target}application"
-  echo "business logic removed from ${target}application"
+  rm -rf "${target}application" "${target}http_api"
+  echo "shared code removed from ${target}"
 done
 
 rm -rf .venv .ruff_cache .devcontainer/.env

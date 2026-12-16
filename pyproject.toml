@@ -13,18 +13,21 @@ dev = [
     "pytest>=8",
     "ruff>=0.14",
     "azure-functions>=1.24",
-    "functions-framework>=3.9",
     "sqlfluff>=4.6",
     "debugpy>=1.8.22",
+    "fastapi>=0.168.1",
+    "uvicorn>=0.57.0",
+    "mangum>=0.22.0",
+    "httpx>=0.29.0",
 ]
 
-# Only src/application is packaged (installed in editable mode by `uv sync`).
+# Only src/application and src/http_api are packaged (installed in editable mode by `uv sync`).
 [build-system]
 requires = ["uv_build>=0.9,<1"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]
-module-name = "application"
+module-name = ["application", "http_api"]
 module-root = "src"
 
 [tool.pytest.ini_options]
@@ -36,10 +39,13 @@ testpaths = ["tests"]
 extend-select = ["TID251"]
 
 [tool.ruff.lint.per-file-ignores]
+"src/http_api/**" = ["TID251"]
 "src/providers/**" = ["TID251"]
 "tests/providers/**" = ["TID251"]
 
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
+"fastapi".msg = "The business logic must not depend on HTTP: go through src/http_api."
+"mangum".msg = "The business logic must not depend on AWS: go through src/providers/amazon."
 "azure".msg = "The business logic must not depend on Azure: go through src/providers/azure."
 "boto3".msg = "The business logic must not depend on AWS: go through src/providers/amazon."
 "botocore".msg = "The business logic must not depend on AWS: go through src/providers/amazon."

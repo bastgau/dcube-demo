@@ -2,14 +2,17 @@
 
 import json
 
-import flask
+from fastapi.testclient import TestClient
 
 
 def event(path, params=None):
     """Lambda Function URL event (format 2.0), reduced to the fields read by the adapter."""
     return {
+        "version": "2.0",
         "rawPath": path,
-        "requestContext": {"http": {"method": "GET"}},
+        "rawQueryString": "&".join(f"{k}={v}" for k, v in (params or {}).items()),
+        "headers": {"host": "localhost"},
+        "requestContext": {"http": {"method": "GET", "path": path, "sourceIp": "test"}},
         "queryStringParameters": params,
     }
 
@@ -33,9 +36,11 @@ def test_amazon_source_down(source_down):
 def test_google():
     import main
 
-    app = flask.Flask(__name__)
-    with app.test_request_context("/stats?from=2024"):
-        body, status = main.statistics(flask.request)
-    assert (status, body["count"], body["provider"]) == (200, 24, "cloud-run-functions")
-    with app.test_request_context("/stats?from=x"):
-        assert main.statistics(flask.request)[1] == 400
+    client = TestClient(main.app)
+    r = client.get("/stats?from=2024")
+    assert (r.status_code, r.json()["count"], r.json()["provider"]) == (
+        200,
+        24,
+        "cloud-run",
+    )
+    assert client.get("/stats?from=x").status_code == 400

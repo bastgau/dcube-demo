@@ -1,7 +1,7 @@
 # Demo: pure Python business logic, served by Azure Functions (and elsewhere)
 
-Targets: Azure Functions, AWS Lambda, Google Cloud Run functions and Vercel Functions, with a single
-HTTP trigger everywhere. Vercel is the only target with a free plan (Hobby).
+Targets: Azure Functions, AWS Lambda, a Google Cloud Run service and Vercel Functions, all running
+the same FastAPI app. Vercel is the only target with a free plan (Hobby).
 
 **The scenario**: a `GET /stats?from=2000` call downloads the monthly CO2 record from Mauna Loa
 (NOAA, a CSV of about 40 KB republished on GitHub by the open source project
@@ -10,42 +10,20 @@ JSON: increase since the chosen year, minimum and maximum, median, mean by decad
 increase over 10 years. An invalid parameter returns 400, an unreachable source 502.
 
 The **business logic** (`src/application`) is pure Python, **with no dependency at all** (standard
-library: `urllib`, `csv`, `statistics`). Everything that touches the cloud is in one **adapter** per
-platform, under `src/providers/`. Everything lives in a single dev container, which installs the four
-CLIs.
+library: `urllib`, `csv`, `statistics`). The **HTTP layer** (`src/http_api`) is written once with
+FastAPI. Each folder under `src/providers/` only plugs that app into its platform: `AsgiFunctionApp`
+on Azure, `Mangum` on AWS Lambda, `uvicorn` on Cloud Run, nothing on Vercel.
 
 ## What was verified, and what was not
 
-**Verified on December 15, 2026** (Python 3.13.18, uv, azure-functions 2.4.0, functions-framework 3.10.3, ruff 0.17.7):
+**Verified on December 16, 2026**, in the dev container (Linux ARM64):
 
-- `uv run pytest`: 15 tests pass, without network (the download is faked). They cover the business
-  logic and the four adapters, called as the platform would call them (`func.HttpRequest` for Azure,
-  a fake Function URL event for AWS, a Flask request for GCP, a real `http.server` for Vercel).
-- With the real file: the GCP (`functions-framework`) and Vercel (`http.server`) adapters, run
-  locally, downloaded the CSV and answered in under 0.3 s through `./demo.sh`; 824 measures from
-  1958-03 to 2026-10, 426.69 ppm in October 2026, +2.63 ppm per year on average over 10 years.
-- The guard rail: an `import boto3` in `src/application` makes `ruff check src/application` fail
-  (rule TID251).
-- After `scripts/build.sh`, each `src/providers/<cloud>` folder imports the copied business logic
-  without anything else from the project.
-- Supported Python versions (sources in the design doc): 3.13 is GA on Azure Functions, AWS Lambda
-  (`python3.13`), Cloud Run (`python313`) and Vercel.
+- `uv run pytest`: 14 tests pass, without network.
+- With the real file, locally: Azure (`func start`), Cloud Run (`uvicorn`), Lambda (emulated Function
+  URL events) and Vercel (`vercel dev`).
 
-**Not verified** (no Core Tools, no Azurite and no cloud access in the environment where this was written):
-
-- `func start`. With a single HTTP trigger, `AzureWebJobsStorage` is left empty in
-  `local.settings.json`: assumed to be accepted by Core Tools for HTTP only, otherwise Azurite is needed.
-- That each cloud can reach raw.githubusercontent.com outbound (expected, not tried).
-- The dev container (`setup.sh` was not run), in particular Core Tools through npm on an Apple
-  Silicon Mac (Linux arm64 container).
-- The deployment scripts. The commands follow the documentation, but:
-  - Azure: the Flex Consumption page that was read still shows Python 3.10 and 3.11 in its examples,
-    while the languages page lists 3.13 as GA. Check first:
-    `az functionapp list-flexconsumption-runtimes -l francecentral --runtime python` (command to be checked).
-  - AWS: the public Function URL (`AuthType: NONE`), exact permissions to be checked.
-  - GCP: `--set-env-vars` is not on the page that was read (a standard `gcloud run deploy` option).
-  - Vercel: `vercel dev` was not tried. Assumed: that the business logic copied at the root of the
-    project is bundled with the function (the docs say all reachable files are).
+**Not verified:** none of the four deployments. In particular: the Cloud Run build from the
+`Procfile` and `.python-version`, the Vercel rewrite in production, and `sam build` without Docker.
 
 ## Structure
 
@@ -55,22 +33,23 @@ src/application/                <- THE BUSINESS LOGIC: pure Python, standard lib
   parameters.py                 <- validation of ?from=
   source.py                     <- download (urllib), the only I/O of the business logic
   service.py                    <- compute_statistics() chains the three; called by the adapters
-src/providers/azure/            <- AZURE FUNCTIONS ADAPTER: function_app.py (1 HTTP function), host.json
-src/providers/amazon/           <- AWS LAMBDA ADAPTER: handler.py (Function URL) + template.yaml (SAM)
-src/providers/google/           <- CLOUD RUN FUNCTIONS ADAPTER: main.py (functions-framework)
-src/providers/vercel/           <- VERCEL ADAPTER: api/index.py (handler class), vercel.json
+src/http_api/                   <- THE HTTP LAYER: the FastAPI app (GET /stats, GET /file, errors, /docs)
+src/providers/azure/            <- AZURE FUNCTIONS: function_app.py (AsgiFunctionApp), host.json
+src/providers/amazon/           <- AWS LAMBDA: handler.py (Mangum) + template.yaml (SAM)
+src/providers/google/           <- CLOUD RUN service: main.py + Procfile (uvicorn)
+src/providers/vercel/           <- VERCEL: api/index.py, vercel.json
 tests/application/              <- business logic tests
 tests/providers/                <- adapter tests, without cloud or network
 pyproject.toml                  <- dependencies = [] + ruff rule that bans azure/boto3/google
                                    in src/application (allowed in src/providers)
-scripts/build.sh                <- copies src/application into each src/providers/<cloud>/application
+scripts/build.sh                <- copies src/application and src/http_api into each src/providers/<cloud>
 scripts/deploy-*.sh             <- one CLI deployment per cloud
 demo.sh                         <- same requests sent to each URL
 ```
 
 Each `src/providers/<cloud>` folder is the root of what gets deployed to that cloud.
-`scripts/build.sh` copies the business logic into it before each deployment (the copy is ignored by
-git). Locally, `uv sync` installs `src/application` in editable mode: no copy needed.
+`scripts/build.sh` copies the shared code into it before each deployment (the copies are ignored by
+git). Locally, `uv sync` installs it in editable mode: no copy needed.
 
 ## Vercel, the free option (checked on December 15, 2026 in the Vercel docs)
 
@@ -100,30 +79,26 @@ prek hooks: the business logic guard rail and pytest.
 ## Locally
 
 ```bash
-uv sync                                   # done by setup.sh in the dev container
-uv run pytest                             # business logic + adapters, no cloud, no network
+uv sync                      # done by setup.sh in the dev container
+uv run pytest                # business logic + adapters, no cloud, no network
 
-# Azure Functions
-source .venv/bin/activate && cd src/providers/azure && func start      # http://localhost:7071
-
-# Cloud Run functions
-uv run functions-framework --source src/providers/google/main.py --target statistics   # http://localhost:8080
-
-# Vercel (not tested)
-scripts/build.sh && cd src/providers/vercel && vercel dev               # http://localhost:3000
+scripts/start-azure.sh       # http://localhost:7071
+scripts/start-gcp.sh         # http://localhost:8080
+scripts/start-amazon.sh      # http://localhost:3002
+scripts/start-vercel.sh      # http://localhost:3000, requires `vercel login`
 
 ./demo.sh http://localhost:7071 http://localhost:8080
 ```
 
-`func start` needs to find the `application` package: it is installed in editable mode in `.venv`
-(hence the `source .venv/bin/activate`). Otherwise, `scripts/build.sh` copies it.
+To debug, press F5 and pick the provider. Saving a file then stops the server. `/docs` shows the API
+documentation.
 
 ## Deploy (CLI)
 
 ```bash
 az login && scripts/deploy-azure.sh       # Flex Consumption, remote build
 scripts/deploy-aws.sh                     # SAM, public Function URL
-scripts/deploy-gcp.sh                     # gcloud run deploy --function
+scripts/deploy-gcp.sh                     # gcloud run deploy, Cloud Run service
 vercel login && scripts/deploy-vercel.sh  # vercel deploy --prod (free Hobby plan)
 ```
 
@@ -133,9 +108,8 @@ Each script prints its cleanup command. Do not forget it after the meetup.
 
 1. The business logic: `src/application/analysis.py`, classic data Python (`csv`, `statistics`),
    then `uv run pytest`: tested without cloud and without network.
-2. The adapters: `src/providers/azure/function_app.py` next to the three others, each a few lines
-   that call `compute_statistics()`.
-3. Locally: `func start`, then `./demo.sh http://localhost:7071`.
+2. The HTTP layer, `src/http_api`, then the four adapters: a few lines each to plug it in.
+3. Locally: `scripts/start-azure.sh`, then `./demo.sh http://localhost:7071`.
 4. The cloud: `./demo.sh <azure-url> <aws-url> <gcp-url> <vercel-url>` (deployed the day before),
    same JSON everywhere, only `provider` changes.
 5. The violation: add `import azure.functions` in `src/application`, the commit is refused.
