@@ -9,6 +9,7 @@ gcloud run deploy meetup-co2 \
   --source src/providers/google \
   --region "$REGION" \
   --allow-unauthenticated \
+  --max-instances 1 \
   --set-env-vars APP_PROVIDER=cloud-run
 
 echo "Cleanup: gcloud run services delete meetup-co2 --region $REGION"

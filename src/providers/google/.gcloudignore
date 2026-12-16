@@ -1,0 +1,5 @@
+# What `gcloud run deploy --source` leaves out. Without this file, gcloud would follow .gitignore,
+# which lists the copies of the shared code (application/, http_api/) that must be uploaded.
+.gcloudignore
+.gitignore
+__pycache__/
