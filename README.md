@@ -118,7 +118,8 @@ scripts/start-vercel.sh                                               # http://l
 `func start` needs to find the `application` package: it is installed in editable mode in `.venv`
 (hence the `source .venv/bin/activate`). Otherwise, `scripts/build.sh` copies it.
 
-`scripts/start-all.sh` runs the four providers at once (Ctrl+C stops them all).
+`scripts/start-all.sh` runs the four providers at once (Ctrl+C stops them all). `scripts/stop-all.sh` stops
+every local server still running, however it was started (`--list` only shows them).
 
 The `bruno/` folder is a [Bruno](https://www.usebruno.com) collection with every call, one folder
 per provider (Azure, Google, Amazon, Vercel) plus one per deployed app (Vercel cloud, Azure cloud, Google cloud, AWS cloud). Run a request, a folder or the whole collection.
