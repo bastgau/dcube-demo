@@ -14,6 +14,19 @@ library: `urllib`, `csv`, `statistics`). Everything that touches the cloud is in
 platform, under `src/providers/`. Everything lives in a single dev container, which installs the four
 CLIs.
 
+## Prerequisites
+
+Everything runs in a dev container: install on your machine
+
+- a container engine: **Docker Desktop**, **Podman** or **Docker Engine** (Linux);
+- Visual Studio Code with the
+  [Dev Containers extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)
+  (`ms-vscode-remote.remote-containers`).
+
+Open the folder in VS Code, then run **Dev Containers: Reopen in Container**. The first build takes a
+few minutes: `.devcontainer/setup.sh` installs the tools. With Podman, set `dev.containers.dockerPath`
+to `podman` in the VS Code settings.
+
 ## What was verified, and what was not
 
 **Verified on December 15, 2026** (Python 3.13.18, uv, azure-functions 2.4.0, functions-framework 3.10.3, ruff 0.17.7):
