@@ -1,5 +1,18 @@
 # Base dev container (meetup example)
 
+## Prerequisites
+
+Install on your machine:
+
+- a container engine: **Docker Desktop**, **Podman** or **Docker Engine** (Linux);
+- Visual Studio Code with the
+  [Dev Containers extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)
+  (`ms-vscode-remote.remote-containers`).
+
+With Podman, set `dev.containers.dockerPath` to `podman` in the VS Code settings.
+
+## Usage
+
 Open the folder in VS Code, then run "Dev Containers: Reopen in Container".
 
 1. **Image**: Microsoft `devcontainers/python:3.14-bookworm`
