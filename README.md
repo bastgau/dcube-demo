@@ -14,6 +14,19 @@ library: `urllib`, `csv`, `statistics`). The **HTTP layer** (`src/http_api`) is 
 FastAPI. Each folder under `src/providers/` only plugs that app into its platform: `AsgiFunctionApp`
 on Azure, `Mangum` on AWS Lambda, `uvicorn` on Cloud Run, nothing on Vercel.
 
+## Prerequisites
+
+Everything runs in a dev container: install on your machine
+
+- a container engine: **Docker Desktop**, **Podman** or **Docker Engine** (Linux);
+- Visual Studio Code with the
+  [Dev Containers extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)
+  (`ms-vscode-remote.remote-containers`).
+
+Open the folder in VS Code, then run **Dev Containers: Reopen in Container**. The first build takes a
+few minutes: `.devcontainer/setup.sh` installs the tools. With Podman, set `dev.containers.dockerPath`
+to `podman` in the VS Code settings.
+
 ## What was verified, and what was not
 
 **Verified on December 16, 2026**, in the dev container (Linux ARM64):
